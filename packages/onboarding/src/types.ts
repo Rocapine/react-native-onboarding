@@ -1,5 +1,6 @@
 import type { NextStep } from "./steps/common.types";
 import type { AssignmentIdOption } from "./assignmentId";
+import type { RocaIdOption } from "./rocaId";
 
 /**
  * Base step type that all onboarding steps must conform to.
@@ -59,6 +60,19 @@ export type OnboardingStudioClientOptions<
    * person to another variant, once.
    */
   assignmentId?: AssignmentIdOption;
+  /**
+   * The Rocalytics id of this install, sent as `X-Roca-Id`. The server draws
+   * A/B splits on it when the project is on the v2 API, so the arm a person is
+   * served and the results measured are about the same person. A string, or a
+   * getter called on every request (sync or async); with
+   * `@rocapine/rocalytics-sdk`: `() => client.ready.then(() => client.rocaId)`.
+   *
+   * Optional, with no generated default: nothing is sent when it is omitted,
+   * empty, longer than 128 characters, or when the getter throws or takes
+   * longer than 2s. A v2 split then serves its Control and does not count the
+   * person. `assignmentId` is unaffected and still sent.
+   */
+  rocaId?: RocaIdOption;
   isSandbox?: boolean;
   baseUrl?: string;
   fallbackOnboarding?: Onboarding<StepType>;
@@ -95,6 +109,20 @@ export type UserDefinedParams = {
  */
 export const MAIN_VARIANT_KEY = "main" as const;
 
+/**
+ * The Studio API version a project is served under. `"2_dual"` buckets like
+ * `"2"`. Absent means `"1"`.
+ */
+export type StudioApiVersion = "1" | "2_dual" | "2";
+
+/**
+ * How the server picked what it served. `split`: drawn by a running A/B split,
+ * and the only value that counts as an exposure to it. `single`: one candidate,
+ * nothing was drawn. `no_id`: a split is running but the request carried no
+ * `rocaId`, so its Control was served.
+ */
+export type StudioAssignment = "split" | "single" | "no_id";
+
 export interface OnboardingMetadata {
   id: string;
   name?: string;
@@ -117,6 +145,16 @@ export interface OnboardingMetadata {
    * not send it.
    */
   deploymentId?: number | null;
+  /** Absent on a payload cached by an SDK older than 1.82.0, on a `fallbackOnboarding`, and from an older server. */
+  apiVersion?: StudioApiVersion | null;
+  /**
+   * The A/B split this onboarding was served from, its revision (which shares
+   * were in force), and how it was picked. `null` and absent mean the same
+   * thing. Pass all three, with `apiVersion`, to your onboarding analytics.
+   */
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: StudioAssignment | null;
 }
 
 /**

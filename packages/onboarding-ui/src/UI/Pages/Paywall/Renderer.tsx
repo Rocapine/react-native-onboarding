@@ -62,6 +62,9 @@ type ResolvedPaywall = {
   // Passed through to a custom screen's `paywall` prop, untouched.
   variantKey?: string | null;
   deploymentId?: number | null;
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: "split" | "single" | "no_id" | null;
 };
 
 /**
@@ -412,6 +415,9 @@ const PaywallStepRendererBase = ({
           customScreenId,
           variantKey: paywall.variantKey,
           deploymentId: paywall.deploymentId,
+          splitId: paywall.splitId,
+          splitRevision: paywall.splitRevision,
+          assignment: paywall.assignment,
         }}
       />,
     );

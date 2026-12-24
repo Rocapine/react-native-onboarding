@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development or superpowers:executing-plans, task by task. Steps use checkbox (`- [ ]`) syntax.
 
-**Status:** draft for review, 2026-12-24. No code yet.
+**Status:** tasks 1 to 5 built, 2026-12-24. Left: the version bump and the release, once both v2 endpoints answer in production and the `rocalytics-sdk` release is out.
 
 **Goal:** One minor release whose client calls `get-onboarding-steps-v2` and `get-paywalls-v2`, sends the host's `roca_id`, and passes on which A/B split and revision a device was served.
 
@@ -36,12 +36,12 @@
 
 **Produces:** `rocaId?: string | (() => string | null | undefined | Promise<string | null | undefined>)`.
 
-- [ ] Same rules as `assignmentId`'s getter: called on every request, capped at 2 s, never throws. A failure sends no header.
-- [ ] Unlike `assignmentId`, there is no generated default. No value means no header.
-- [ ] In `writeIdentity`, resolve both ids with `Promise.all`, so two slow getters cost 2 s and not 4. Both stay inside `withTimeout`.
-- [ ] Trim. Send nothing for a blank value or one over 128 characters, with one warning in dev.
-- [ ] Add `rocaId` to `RESERVED_USER_PROPERTY_KEYS`, and delete it from the query string as `assignmentId` is.
-- [ ] Never print the value.
+- [x] Same rules as `assignmentId`'s getter: called on every request, capped at 2 s, never throws. A failure sends no header.
+- [x] Unlike `assignmentId`, there is no generated default. No value means no header.
+- [x] In `writeIdentity`, resolve both ids with `Promise.all`, so two slow getters cost 2 s and not 4. Both stay inside `withTimeout`.
+- [x] Trim. Send nothing for a blank value or one over 128 characters, with one warning in dev.
+- [x] Add `rocaId` to `RESERVED_USER_PROPERTY_KEYS`, and delete it from the query string as `assignmentId` is.
+- [x] Never print the value.
 
 The usual value is `() => client.ready.then(() => client.rocaId)` from `@rocapine/rocalytics-sdk`: the id is created on the device, so it exists on first launch without a network call.
 
@@ -49,37 +49,37 @@ The usual value is `() => client.ready.then(() => client.rocaId)` from `@rocapin
 
 **Files:** `src/OnboardingStudioClient.ts`, `src/__tests__/v2Endpoints.test.ts`, existing URL assertions, `packages/onboarding-devtools` if it reads either URL.
 
-- [ ] Replace the two paths. `baseUrl` keeps its meaning.
-- [ ] Test: with no `rocaId`, the request differs from the previous release's by the path only.
-- [ ] A host with a custom `baseUrl` must serve the v2 paths. Say so in the changelog.
+- [x] Replace the two paths. `baseUrl` keeps its meaning.
+- [x] Test: with no `rocaId`, the request differs from the previous release's by the path only.
+- [x] A host with a custom `baseUrl` must serve the v2 paths. Say so in the changelog.
 
 ## Task 3: Types and cache
 
 **Files:** `src/types.ts` (`OnboardingMetadata`), `src/paywalls/types.ts` (`Paywall`, `PaywallCatalog`), tests.
 
-- [ ] Add the fields as optional and nullable, documented like `variantKey`: `null` and absent mean the same.
-- [ ] **Keep the cache keys.** A payload cached by the previous version is still valid; it simply has no split fields. New keys would make every updated app start cold, and offline users would see the bundled onboarding.
-- [ ] `fallbackOnboarding` carries no split field, so it is never counted.
-- [ ] Test: a payload saved by 1.81.0 is read, shown, and reports no split.
+- [x] Add the fields as optional and nullable, documented like `variantKey`: `null` and absent mean the same.
+- [x] **Keep the cache keys.** A payload cached by the previous version is still valid; it simply has no split fields. New keys would make every updated app start cold, and offline users would see the bundled onboarding.
+- [x] `fallbackOnboarding` carries no split field, so it is never counted.
+- [x] Test: a payload saved by 1.81.0 is read, shown, and reports no split.
 
 ## Task 4: Pass the split to the trackers
 
 **Files:** `src/paywalls/observer.ts`, `src/paywalls/customScreens.ts`, `packages/onboarding-ui/src/UI/Paywall/PaywallHost.tsx`, `packages/onboarding-ui/src/UI/Pages/Paywall/Renderer.tsx`, tests.
 
-- [ ] `PaywallPresentationInfo` gains optional `splitId`, `splitRevision`, `assignment`, copied word for word from `rocalytics-sdk`. Change it there first.
-- [ ] `buildPresentationInfo` fills them only when the server sent an `assignment`. Independent of `variantKey`: `servedArm` returns early without one.
-- [ ] The values come from the catalog entry being shown, not from a later refetch.
-- [ ] Give custom screens the same fields on `paywall`, next to `variantKey` and `deploymentId`.
-- [ ] Onboarding: the host starts its run from `metadata`, so types and docs are enough.
-- [ ] Test both surfaces: a presented paywall and an inline `Paywall` step.
+- [x] `PaywallPresentationInfo` gains optional `splitId`, `splitRevision`, `assignment`, copied word for word from `rocalytics-sdk`. Change it there first.
+- [x] `buildPresentationInfo` fills them only when the server sent an `assignment`. Independent of `variantKey`: `servedArm` returns early without one.
+- [x] The values come from the catalog entry being shown, not from a later refetch.
+- [x] Give custom screens the same fields on `paywall`, next to `variantKey` and `deploymentId`.
+- [x] Onboarding: the host starts its run from `metadata`, so types and docs are enough.
+- [x] Test both surfaces: a presented paywall and an inline `Paywall` step.
 
 ## Task 5: Docs, skills, release
 
 **Files:** `openapi.yaml`, `website/docs/api-reference.mdx`, `claude-plugin/skills/{setup-headless-sdk,setup-paywalls}/SKILL.md`, the changelogs, `example/`.
 
-- [ ] Document the endpoints, the header and the fields.
-- [ ] The setup skills pass `rocaId` when the app uses `@rocapine/rocalytics-sdk`, and pass the metadata's split fields to its onboarding tracker.
-- [ ] Changelog: what changes for a host that does nothing (nothing), and what `rocaId` turns on.
+- [x] Document the endpoints, the header and the fields.
+- [x] The setup skills pass `rocaId` when the app uses `@rocapine/rocalytics-sdk`, and pass the metadata's split fields to its onboarding tracker.
+- [x] Changelog: what changes for a host that does nothing (nothing), and what `rocaId` turns on.
 - [ ] Minor version in lockstep. Merging to `main` publishes to npm, so the release PR waits until both endpoints answer in production.
 
 ## Test matrix

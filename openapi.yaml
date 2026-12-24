@@ -7,7 +7,7 @@ servers:
   - url: https://takbcvjljqialzqyksic.supabase.co/functions/v1
     description: Production server
 paths:
-  /get-onboarding-steps:
+  /get-onboarding-steps-v2:
     get:
       summary: Get onboarding steps
       description: Fetches onboarding steps from the CMS based on project ID, platform, and optional parameters
@@ -48,6 +48,19 @@ paths:
           schema:
             type: string
             example: en
+        - name: X-Assignment-Id
+          in: header
+          required: false
+          description: Stable per-person id, keeps a person in the same variant across launches
+          schema:
+            type: string
+        - name: X-Roca-Id
+          in: header
+          required: false
+          description: Rocalytics id of the install, the id A/B splits are drawn on
+          schema:
+            type: string
+            maxLength: 128
       responses:
         '200':
           description: Successful response with onboarding steps
@@ -136,6 +149,30 @@ components:
         draft:
           type: boolean
           description: Whether this is a draft version
+        variantKey:
+          type: string
+          nullable: true
+          description: Variant served; the parent onboarding reports "main"
+        deploymentId:
+          type: number
+          nullable: true
+          description: Published deployment served; null for a draft
+        apiVersion:
+          type: string
+          enum: ["1", "2_dual", "2"]
+          description: API version of the project
+        splitId:
+          type: string
+          nullable: true
+          description: A/B split the onboarding was served from
+        splitRevision:
+          type: integer
+          nullable: true
+          description: Revision of the split, which shares were in force
+        assignment:
+          type: string
+          enum: [split, single, no_id]
+          description: How the onboarding was picked. Only "split" is an exposure
 
     BaseStepType:
       type: object

@@ -4,6 +4,26 @@ All notable changes to `@rocapine/react-native-onboarding` are documented here.
 
 ---
 
+## [Unreleased]
+### Added
+- **`rocaId` option** — the Rocalytics id of the install (a string, or a getter
+  called on every request, bounded to 2s), sent as the `X-Roca-Id` header. On the
+  v2 API the server draws A/B splits on it. No generated default; `assignmentId`
+  is unchanged and still sent.
+- **The A/B split served, on the payloads** — `apiVersion` on both metadata
+  objects, and `splitId`, `splitRevision`, `assignment` on `OnboardingMetadata`,
+  on each resolved `Paywall`, on a custom screen's `paywall` prop, and on the
+  `PaywallObserver` `start(info)`. All optional and nullable.
+
+### Changed
+- **`getSteps` and `getPaywalls` call `get-onboarding-steps-v2` and
+  `get-paywalls-v2`.** Same parameters, same payloads plus the fields above. A
+  custom `baseUrl` host must serve the new paths.
+- `rocaId` is a reserved name: a user property or audience param called that is
+  dropped with a warning.
+
+---
+
 ## [1.81.0] - 2026-11-27
 ### Added
 - **`superwallProductProvider()`** — a `ProductProvider` backed by

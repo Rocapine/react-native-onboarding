@@ -264,6 +264,7 @@ new OnboardingStudioClient(
   options?: {
     appVersion?: string;
     assignmentId?: string | false | (() => string | false | null | undefined | Promise<string | false | null | undefined>);
+    rocaId?: string | null | (() => string | null | undefined | Promise<string | null | undefined>);
     isSandbox?: boolean;
     baseUrl?: string;
     fallbackOnboarding?: Onboarding;
@@ -280,10 +281,11 @@ new OnboardingStudioClient(
 | `projectId` | `string` | **Required** | Your Rocapine project ID |
 | `options.appVersion` | `string` | - | Your app version (sent to the CMS for version targeting) |
 | `options.assignmentId` | `string \| false \| () => string \| false \| Promise<…>` | Installation id | Stable per-person id sent with every request so a person keeps the same variant across launches. A getter is called on every request. `false` opts out. See [Sticky variant assignment](#sticky-variant-assignment). |
+| `options.rocaId` | `string \| () => string \| Promise<…>` | - | Rocalytics id of the install. The server draws A/B splits on it. A getter is called on every request. SDK 1.82.0+. See [A/B splits and `rocaId`](#ab-splits-and-rocaid). |
 | `options.isSandbox` | `boolean` | `false` | Enable sandbox/draft mode (always fetches fresh, never caches) |
-| `options.baseUrl` | `string` | Rocapine prod | Override the CMS endpoint (testing/self-host) |
+| `options.baseUrl` | `string` | Rocapine prod | Override the CMS endpoint (testing/self-host). From SDK 1.82.0 the host must serve `/get-onboarding-steps-v2` and `/get-paywalls-v2` |
 | `options.fallbackOnboarding` | `Onboarding` | - | Payload returned on fetch failure (never cached) |
-| `options.timeout` | `number` | - | End-to-end timeout in ms per request, covering `assignmentId` resolution and the fetch together |
+| `options.timeout` | `number` | - | End-to-end timeout in ms per request, covering `assignmentId` / `rocaId` resolution and the fetch together |
 | `options.cacheKey` | `string` | - | Custom cache key. Persists the payload under `rocapine-onboarding-sdk-{cacheKey}` **cache-first with no background revalidation** (a pinned version survives across launches until you `clearCache()`). Omit for the default key with stale-while-revalidate. See [Caching Strategy](./core-concepts#caching-strategy). |
 
 #### Sticky variant assignment
@@ -412,6 +414,43 @@ another variant **once**, and is counted under both ids. To avoid it, pass an id
 that is already final on the first request, or keep the default installation id.
 :::
 
+#### A/B splits and `rocaId`
+
+Requires SDK 1.82.0 or later. For a project on the v2 API, the server picks the
+arm of an A/B split from `rocaId`, the id Rocalytics knows the install by. The
+arm a person is served and the results measured are then about the same person.
+Projects still on version 1, and splits started before the switch, keep using
+`assignmentId`, so pass both.
+
+```typescript
+import { rocalytics } from "./rocalytics"; // your @rocapine/rocalytics-sdk client
+
+OnboardingStudio.init({
+  projectId,
+  rocaId: () => rocalytics.ready.then(() => rocalytics.rocaId),
+});
+```
+
+It is sent as the `X-Roca-Id` header, never on the URL, and a custom audience
+param named `rocaId` is dropped. There is no generated default. Nothing is sent
+when the option is omitted or empty, when the value is longer than 128
+characters or not printable ASCII, or when the getter throws, rejects or takes
+longer than 2 seconds. A v2 split then serves its Control, and that person is not
+counted in the test.
+
+The answer says which split was used. `metadata.apiVersion` is the project's
+API version, on both payloads. `splitId`, `splitRevision` and `assignment` are
+on the onboarding `metadata` and on each resolved paywall:
+
+| `assignment` | Meaning |
+|---|---|
+| `"split"` | Drawn by a running split. The only value that counts as an exposure |
+| `"single"` | One candidate, nothing was drawn. `splitId` and `splitRevision` are `null` |
+| `"no_id"` | A split is running but no usable `rocaId` was sent, so Control was served |
+
+All of them are optional: absent and `null` both mean "no split information",
+which is what an older server or a payload cached by an older SDK gives.
+
 #### Methods
 
 **getSteps(params)**
@@ -522,6 +561,10 @@ interface OnboardingStepMetadata {
   draft?: boolean;
   variantKey?: string | null;
   deploymentId?: number | null;
+  apiVersion?: "1" | "2_dual" | "2" | null;
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: "split" | "single" | "no_id" | null;
 }
 ```
 
@@ -536,6 +579,8 @@ interface OnboardingStepMetadata {
 | `draft` | `boolean?` | Whether this is a draft version |
 | `variantKey` | `string \| null?` | Variant of the onboarding the user was served; the parent onboarding reports the reserved `MAIN_VARIANT_KEY` (`"main"`). `null` and absent mean the same thing (no variant information, e.g. an older server); treat them identically |
 | `deploymentId` | `number \| null?` | Published deployment that was served; `null` for a draft payload |
+| `apiVersion` | `string \| null?` | API version of the project (SDK 1.82.0+) |
+| `splitId`, `splitRevision`, `assignment` | `null?` | The A/B split served, if any. See [A/B splits and `rocaId`](#ab-splits-and-rocaid) |
 
 `MAIN_VARIANT_KEY` is exported from `@rocapine/react-native-onboarding`:
 

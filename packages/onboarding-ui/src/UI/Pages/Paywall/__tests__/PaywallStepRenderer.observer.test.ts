@@ -630,6 +630,11 @@ describe("PaywallStepRenderer — the served arm reaches the observer's start() 
     });
   });
 
+  it("reports the split the paywall was served from", async () => {
+    const split = { splitId: "s-1", splitRevision: 3, assignment: "split" };
+    expect(await startInfo(split)).toMatchObject({ surface: "paywall_step", ...split });
+  });
+
   it("reports the parent paywall as main", async () => {
     expect(await startInfo({ variantKey: "main", deploymentId: 7 })).toMatchObject({ variantKey: "main", deploymentId: "7" });
   });
@@ -650,11 +655,11 @@ describe("PaywallStepRenderer — custom screen sees the moment's variant identi
     };
     recorder();
     setCatalog(
-      paywall("pw-a", { renderMode: "custom", customScreenId: "s", elements: [], variantKey: "main", deploymentId: 7 }),
+      paywall("pw-a", { renderMode: "custom", customScreenId: "s", elements: [], variantKey: "main", deploymentId: 7, splitId: "s-1", splitRevision: 3, assignment: "split" }),
       { s: Screen },
     );
     await render();
-    expect(seen).toEqual({ id: "pw-a", name: "pw-a", moment: "m", customScreenId: "s", variantKey: "main", deploymentId: 7 });
+    expect(seen).toEqual({ id: "pw-a", name: "pw-a", moment: "m", customScreenId: "s", variantKey: "main", deploymentId: 7, splitId: "s-1", splitRevision: 3, assignment: "split" });
   });
 });
 

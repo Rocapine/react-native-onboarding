@@ -185,10 +185,10 @@ lexicographic, so `"10"` is *not* greater than `"9"`:
 
 These are refused with a warning, because the SDK puts them on the request
 querystring itself: its own value is sent instead of yours, or, for
-`appVersion`, `build` and `assignmentId` when it has none, nothing is:
+`appVersion`, `build`, `assignmentId` and `rocaId` when it has none, nothing is:
 
 `projectId`, `platform`, `appVersion`, `build`, `sdkVersion`, `environment`,
-`assignmentId`, `draft`, `locale`, `omitNulls`, `moment`, `now`
+`assignmentId`, `rocaId`, `draft`, `locale`, `omitNulls`, `moment`, `now`
 
 `appleReview` is refused too: the server sets it on every request and overwrites any value sent.
 
@@ -220,10 +220,15 @@ Each onboarding and paywall request sends, besides your audience params:
   `Purchases.configure()` before the providers mount. Changing the id (anonymous to logged in) can move a person
   to another variant once. See the API reference's "Sticky variant assignment",
   which also covers what to declare in privacy disclosures.
+- `rocaId`: the Rocalytics id of the install, only if you pass the `rocaId`
+  option (a string, or a getter called on every request). Sent as the
+  `X-Roca-Id` header. On the v2 API the server draws A/B splits on it; without
+  it a split serves its Control and does not count the person. No generated
+  default, and a getter that throws or takes over 2s sends nothing.
 
-All but `assignmentId` are ordinary query params, so an audience rule can
+All but `assignmentId` and `rocaId` are ordinary query params, so an audience rule can
 target them, for example `environment == "staging"` or a build range.
-`assignmentId` is a header, not an audience param: no rule can read it.
+Those two are headers, not audience params: no rule can read them.
 
 ### Relationship to `customAudienceParams`
 
@@ -231,8 +236,8 @@ The prop still works and is not deprecated. Treat it as the **static** baseline
 (build-time facts like an `onboardingId`) and the store as the **runtime** half.
 Where both define a key, **the store wins**.
 
-Neither can set `appVersion`, `build`, `sdkVersion`, `environment` or
-`assignmentId`: since the
+Neither can set `appVersion`, `build`, `sdkVersion`, `environment`,
+`assignmentId` or `rocaId`: since the
 SDK sends them itself, a value under one of those names in either source is
 dropped (see [Reserved names](#reserved-names)), and an audience rule on them
 sees the SDK's value.

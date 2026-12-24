@@ -153,7 +153,7 @@ import type { CustomPaywallScreenProps } from "@rocapine/react-native-onboarding
 
 const NativePaywall = ({ payload, complete, paywall }: CustomPaywallScreenProps) => {
   // payload: { monthly: { ios: "com.app.m", android: "app_m" }, … }
-  // paywall: { id, name, moment, customScreenId, variantKey?, deploymentId? }
+  // paywall: { id, name, moment, customScreenId, variantKey?, deploymentId?, splitId?, splitRevision?, assignment? }
   // Do your own store calls with those ids, then:
   //   complete({ status: "purchased" })  or  complete()  to dismiss.
   // With an `observer`, pass the purchase so it is attributed to this paywall:
@@ -241,7 +241,7 @@ OnboardingStudio.reset();  // forget the user, on logout
 - Values are `string | number | boolean` and reach filters as strings. A filter comparing against a **number** coerces correctly; one comparing against a **string** is lexicographic, so `"10" > "9"` is false.
 - **Properties persist** and are hydrated before the first catalog fetch, so a returning user is targeted correctly on the first launch-frame. A first-ever install has nothing to hydrate — seed it in `init({ projectId, userProperties: {...} })`, which runs before anything renders.
 - **A change applies to the next serve.** A paywall is served at `register`/`present`, so the catalog follows the store until that call and a property set before it is honoured; one set after applies to the next call. (An onboarding, by contrast, is served once at `OnboardingProvider` mount and frozen for that presentation — a property written mid-onboarding targets the next one.)
-- These names are refused (the SDK puts them on the querystring itself): `projectId`, `platform`, `appVersion`, `build`, `sdkVersion`, `environment`, `draft`, `locale`, `omitNulls`, `moment`, `now`. `assignmentId` is refused too: the SDK sends it as the `X-Assignment-Id` header and never on the URL, so no audience rule can read it. `appleReview` is refused too: the server sets it on every request and overwrites any value sent.
+- These names are refused (the SDK puts them on the querystring itself): `projectId`, `platform`, `appVersion`, `build`, `sdkVersion`, `environment`, `draft`, `locale`, `omitNulls`, `moment`, `now`. `assignmentId` is refused too: the SDK sends it as the `X-Assignment-Id` header and never on the URL, so no audience rule can read it. `rocaId` is refused the same way (`X-Roca-Id`, SDK 1.82.0 or later). `appleReview` is refused too: the server sets it on every request and overwrites any value sent.
 
 ### Variant stickiness and the served variant
 
@@ -249,6 +249,7 @@ Requires SDK 1.78.0 or later.
 
 - **Every `getPaywalls` request carries an `assignmentId`**, so the server can serve the same person the same paywall variant across launches. By default it is an installation UUID the SDK stores itself. With RevenueCat, key it on the App User ID: `OnboardingStudio.init({ projectId, assignmentId: () => Purchases.getAppUserID() })`, and call `Purchases.configure()` before the first fetch. A getter returning `false` sends nothing, e.g. until consent; withdrawal needs `OnboardingStudio.clearAssignmentId()` **and** that `false`. Full rules (fail-closed getter, end-to-end `timeout`) are in `setup-headless-sdk` → **Assignment id and consent**.
 - **Each resolved `Paywall` carries `variantKey?: string | null` and `deploymentId?: number | null`, per moment** — two moments in one catalog can report different values. Read them from `usePaywall().catalog?.paywalls[moment]`, or from the `paywall` prop of a custom screen. The parent paywall reports `variantKey: "main"`. `null` and absent mean the same thing (no variant information, e.g. an older server); treat them identically.
+- **Each resolved `Paywall` also carries `splitId`, `splitRevision` and `assignment`** (SDK 1.82.0 or later): the A/B split it was served from, and whether it was drawn (`"split"`), the only candidate (`"single"`) or served as Control for lack of an id (`"no_id"`). A presentation observer receives them on `start(info)`. Pass the `rocaId` option (see `setup-headless-sdk`) or a v2 split only ever serves its Control.
 
 ## Present one
 

@@ -1,4 +1,5 @@
 import type { StripeProductRef } from "../products/types";
+import type { StudioApiVersion, StudioAssignment } from "../types";
 
 /**
  * Response types for `OnboardingStudioClient.getPaywalls()` (spec §6.1). The
@@ -45,6 +46,15 @@ export type Paywall = {
    * equivalence: `null` and absent both mean "no deployment information".
    */
   deploymentId?: number | null;
+  /**
+   * The A/B split this moment's paywall was served from, its revision (which
+   * shares were in force), and how it was picked. Same per-moment and
+   * pass-through rules as `variantKey`: `null` and absent both mean "no split
+   * information". See `StudioAssignment`.
+   */
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: StudioAssignment | null;
   /** UIElement[] — parsed by the UI adapter (Task 7's `ScreenElementsSchema`), not here. */
   elements: unknown[];
   /**
@@ -125,6 +135,8 @@ export type PaywallCatalog = {
   metadata: {
     locale: string | null;
     draft: boolean;
+    /** Absent on a catalog cached by an SDK older than 1.82.0, and from an older server. */
+    apiVersion?: StudioApiVersion | null;
   };
   /** Keyed by moment, not by paywall id. */
   paywalls: Record<string, Paywall>;

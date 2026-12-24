@@ -11,7 +11,7 @@
  * The others are the params the client writes on every request: `projectId`,
  * `platform`, the request identity (`appVersion`, `build`, `sdkVersion`,
  * `environment` — see `requestIdentity.ts`), `assignmentId` (see
- * `assignmentId.ts`), `draft`, `locale`, `omitNulls`.
+ * `assignmentId.ts`), `rocaId` (see `rocaId.ts`), `draft`, `locale`, `omitNulls`.
  * The client adds user params FIRST, then writes its own with
  * `URLSearchParams.set`, which replaces any same-named user param (and removes
  * a user `appVersion`/`build` when it has none of its own to send):
@@ -38,6 +38,7 @@ export const RESERVED_USER_PROPERTY_KEYS = [
   "sdkVersion",
   "environment",
   "assignmentId",
+  "rocaId",
   "draft",
   "locale",
   "omitNulls",

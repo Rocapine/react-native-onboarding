@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development or superpowers:executing-plans, task by task. Steps use checkbox (`- [ ]`) syntax.
 
-**Status:** tasks 1 to 5 built, 2026-12-24. Left: the version bump and the release, once both v2 endpoints answer in production and the `rocalytics-sdk` release is out.
+**Status:** built and versioned 1.82.0, 2026-12-28. Both v2 endpoints answer in production and `rocalytics-sdk` 0.16.0 is out. Merging releases it.
 
 **Goal:** One minor release whose client calls `get-onboarding-steps-v2` and `get-paywalls-v2`, sends the host's `roca_id`, and passes on which A/B split and revision a device was served.
 

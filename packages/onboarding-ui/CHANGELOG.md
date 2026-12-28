@@ -5,7 +5,7 @@ here.
 
 ---
 
-## [Unreleased]
+## [1.82.0] - 2026-12-28
 ### Added
 - A custom paywall screen's `paywall` prop carries `splitId`, `splitRevision` and
   `assignment`, from `PaywallHost` and from the inline `Paywall` step.

@@ -4,7 +4,7 @@ All notable changes to `@rocapine/react-native-onboarding` are documented here.
 
 ---
 
-## [Unreleased]
+## [1.82.0] - 2026-12-28
 ### Added
 - **`rocaId` option** — the Rocalytics id of the install (a string, or a getter
   called on every request, bounded to 2s), sent as the `X-Roca-Id` header. On the

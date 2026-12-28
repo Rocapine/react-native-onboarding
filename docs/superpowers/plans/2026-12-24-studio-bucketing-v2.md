@@ -43,7 +43,7 @@
 - [x] Add `rocaId` to `RESERVED_USER_PROPERTY_KEYS`, and delete it from the query string as `assignmentId` is.
 - [x] Never print the value.
 
-The usual value is `() => client.ready.then(() => client.rocaId)` from `@rocapine/rocalytics-sdk`: the id is created on the device, so it exists on first launch without a network call.
+The usual value is `() => client.flagContext().then(() => client.rocaId)` from `@rocapine/rocalytics-sdk`: the id is created on the device, so it exists on first launch without a network call. Not `client.ready`, which also waits for identify and install.
 
 ## Task 2: Call v2
 

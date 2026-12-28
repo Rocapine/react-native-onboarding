@@ -65,7 +65,10 @@ export type OnboardingStudioClientOptions<
    * A/B splits on it when the project is on the v2 API, so the arm a person is
    * served and the results measured are about the same person. A string, or a
    * getter called on every request (sync or async); with
-   * `@rocapine/rocalytics-sdk`: `() => client.ready.then(() => client.rocaId)`.
+   * `@rocapine/rocalytics-sdk`:
+   * `() => client.flagContext().then(() => client.rocaId)`. Not `client.ready`,
+   * which also waits for the client's first network calls: on a new install they
+   * can outlast the 2s bound below.
    *
    * Optional, with no generated default: nothing is sent when it is omitted,
    * empty, longer than 128 characters, or when the getter throws or takes

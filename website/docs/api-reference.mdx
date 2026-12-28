@@ -427,9 +427,13 @@ import { rocalytics } from "./rocalytics"; // your @rocapine/rocalytics-sdk clie
 
 OnboardingStudio.init({
   projectId,
-  rocaId: () => rocalytics.ready.then(() => rocalytics.rocaId),
+  rocaId: () => rocalytics.flagContext().then(() => rocalytics.rocaId),
 });
 ```
+
+Use `flagContext()` (`@rocapine/rocalytics-sdk` 0.14.0 or later), not `ready`.
+It resolves as soon as the id is known. `ready` also waits for the client's first
+network calls, which can take longer than 2 seconds on a new install.
 
 It is sent as the `X-Roca-Id` header, never on the URL, and a custom audience
 param named `rocaId` is dropped. There is no generated default. Nothing is sent

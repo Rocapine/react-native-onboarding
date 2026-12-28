@@ -75,6 +75,38 @@ describe("openPaywallPresentation — the served arm on start() (#237)", () => {
   });
 });
 
+describe("openPaywallPresentation — the served split on start()", () => {
+  const KEYS = ["splitId", "splitRevision", "assignment"];
+  const splitOf = (extra: Partial<PaywallPresentationSource>, surface: "present" | "paywall_step" = "present") => {
+    const { observer, calls } = recordingObserver();
+    openPaywallPresentation(observer, { ...PAYWALL, ...extra }, surface, "ios");
+    return Object.fromEntries(
+      Object.entries(calls[0][1] as Record<string, unknown>).filter(([k]) => KEYS.includes(k))
+    );
+  };
+  const SPLIT = { splitId: "s-1", splitRevision: 3, assignment: "split" } as const;
+
+  it.each(["present", "paywall_step"] as const)("carries all three on the %s surface, without needing an arm", (surface) => {
+    expect(splitOf(SPLIT, surface)).toEqual(SPLIT);
+  });
+
+  it("carries no_id with the split it could not draw", () => {
+    expect(splitOf({ ...SPLIT, assignment: "no_id" })).toEqual({ ...SPLIT, assignment: "no_id" });
+  });
+
+  it("leaves the null ids of a single candidate unset", () => {
+    expect(splitOf({ splitId: null, splitRevision: null, assignment: "single" })).toEqual({ assignment: "single" });
+  });
+
+  it.each([
+    ["an older server or an entry cached by an older SDK", {}],
+    ["nulls", { splitId: null, splitRevision: null, assignment: null }],
+    ["ids with no assignment", { splitId: "s-1", splitRevision: 3 }],
+  ])("sets no key for %s", (_label, extra) => {
+    expect(splitOf(extra)).toEqual({});
+  });
+});
+
 describe("openPaywallPresentation — the info handed to start()", () => {
   it("stringifies audienceId, defaults renderMode to elements, and names the surface", () => {
     const { observer, calls } = recordingObserver();

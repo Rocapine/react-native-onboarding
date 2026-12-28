@@ -20,6 +20,17 @@ export interface PaywallPresentationInfo {
   variantKey?: string;
   deploymentId?: string;
   onboardingRun?: { runId: string; stepKey: string };
+  /**
+   * Contract v1.2. The Studio split the paywall was served from, its revision,
+   * and how the paywall was picked: `split` (drawn by the split), `single` (one
+   * candidate, nothing to draw) or `no_id` (no id to draw on). Pass the served
+   * catalog entry's values; null and undefined both mean absent. `split` needs
+   * `splitId` and `splitRevision`. Studio-served paywalls only. A bad value is
+   * left out with a warning, and the presentation is still sent.
+   */
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: "split" | "single" | "no_id" | null;
 }
 
 export interface PaywallTransactionInfo {
@@ -67,6 +78,9 @@ export type PaywallPresentationSource = {
   products?: ReadonlyArray<{ key: string; ios?: string; android?: string }>;
   variantKey?: string | null;
   deploymentId?: number | null;
+  splitId?: string | null;
+  splitRevision?: number | null;
+  assignment?: PaywallPresentationInfo["assignment"];
 };
 
 /**
@@ -153,6 +167,23 @@ const servedArm = (paywall: PaywallPresentationSource): Pick<PaywallPresentation
     : { variantKey: paywall.variantKey, deploymentId: String(paywall.deploymentId) };
 };
 
+/**
+ * The A/B split this paywall was served from. All three keys are left UNSET
+ * unless the server sent an `assignment` (an older server, or an entry cached
+ * by an older SDK), and the ids when it sent them null (`single`). Independent
+ * of `servedArm`: a split says how the paywall was picked, whatever its arm.
+ */
+const servedSplit = (
+  paywall: PaywallPresentationSource
+): Pick<PaywallPresentationInfo, "splitId" | "splitRevision" | "assignment"> =>
+  paywall.assignment == null
+    ? {}
+    : {
+        ...(paywall.splitId == null ? {} : { splitId: paywall.splitId }),
+        ...(paywall.splitRevision == null ? {} : { splitRevision: paywall.splitRevision }),
+        assignment: paywall.assignment,
+      };
+
 export const buildPresentationInfo = (
   paywall: PaywallPresentationSource,
   surface: PaywallSurface
@@ -166,6 +197,7 @@ export const buildPresentationInfo = (
   billing: paywall.billing === "stripe" ? "stripe" : "store",
   surface,
   ...servedArm(paywall),
+  ...servedSplit(paywall),
 });
 
 /**

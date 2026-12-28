@@ -90,7 +90,7 @@ describe("OnboardingStudioClient.getPaywalls", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const requestedUrl = new URL(fetchMock.mock.calls[0][0] as string);
-    expect(requestedUrl.pathname.endsWith("/get-paywalls")).toBe(true);
+    expect(requestedUrl.pathname.endsWith("/get-paywalls-v2")).toBe(true);
     expect(requestedUrl.searchParams.get("projectId")).toBe("proj-1");
     expect(requestedUrl.searchParams.get("platform")).toBe("ios");
     expect(requestedUrl.searchParams.get("appVersion")).toBe("1.2.3");

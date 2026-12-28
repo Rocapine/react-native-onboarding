@@ -21,9 +21,12 @@ import {
 import { Platform } from "react-native";
 import { readNativeAppInfo, resolveRequestIdentity } from "./requestIdentity";
 import { getInstallationIdStore, resolveAssignmentId } from "./assignmentId";
+import { resolveRocaId } from "./rocaId";
 
 /** Request header carrying the `assignmentId`; the server reads it case-insensitively. */
 const ASSIGNMENT_ID_HEADER = "X-Assignment-Id";
+/** Request header carrying the host's `rocaId`, when it gives one. */
+const ROCA_ID_HEADER = "X-Roca-Id";
 
 export class OnboardingStudioClient {
   private baseUrl: string;
@@ -58,9 +61,10 @@ export class OnboardingStudioClient {
    * would then leave a same-named user param on the wire (a property persisted
    * before these names were reserved is re-read without a reserved-key check).
    *
-   * Returns the request headers: the `assignmentId` travels as the
-   * `X-Assignment-Id` header, never on the querystring, because edge invocation
-   * logs record the full URL and the id may be a host's user id.
+   * Returns the request headers: the `assignmentId` and the `rocaId` travel as
+   * the `X-Assignment-Id` and `X-Roca-Id` headers, never on the querystring,
+   * because edge invocation logs record the full URL and either may identify a
+   * person. Both are resolved together, so two slow getters cost one wait.
    */
   private async writeIdentity(urlParams: URLSearchParams): Promise<Record<string, string>> {
     urlParams.delete("appVersion");
@@ -68,10 +72,17 @@ export class OnboardingStudioClient {
     for (const [key, value] of Object.entries(this.identityParams())) {
       urlParams.set(key, value);
     }
-    // A user param of that name never reaches the URL, whatever the id resolves to.
+    // A user param of either name never reaches the URL, whatever the ids resolve to.
     urlParams.delete("assignmentId");
-    const assignmentId = await this.getAssignmentId();
-    return assignmentId ? { [ASSIGNMENT_ID_HEADER]: assignmentId } : {};
+    urlParams.delete("rocaId");
+    const [assignmentId, rocaId] = await Promise.all([
+      this.getAssignmentId(),
+      resolveRocaId(this.options.rocaId),
+    ]);
+    return {
+      ...(assignmentId ? { [ASSIGNMENT_ID_HEADER]: assignmentId } : {}),
+      ...(rocaId ? { [ROCA_ID_HEADER]: rocaId } : {}),
+    };
   }
 
   /**
@@ -191,13 +202,13 @@ export class OnboardingStudioClient {
     }
 
     try {
-      // Identity (incl. the host's assignmentId getter) resolves inside the
+      // Identity (incl. the host's id getters) resolves inside the
       // same timeout budget as the fetch — see `withTimeout`.
       const response = await this.withTimeout(
         async (expired) => {
           const headers = await this.writeIdentity(urlParams);
           if (expired()) throw new Error("timeout");
-          const url = `${this.baseUrl}/get-onboarding-steps?${urlParams.toString()}`;
+          const url = `${this.baseUrl}/get-onboarding-steps-v2?${urlParams.toString()}`;
           console.info("OnboardingStudioClient getSteps url", url);
           return fetch(url, { headers });
         }
@@ -235,7 +246,7 @@ export class OnboardingStudioClient {
 
   /**
    * Fetches the paywall catalog for this project/audience/locale from
-   * `get-paywalls`. By design **omits `moment` by default** — the endpoint
+   * `get-paywalls-v2`. By design **omits `moment` by default** — the endpoint
    * deliberately returns every moment in one round-trip so a paywall can
    * be presented the instant the user taps upgrade, without a network call at
    * that moment (spec §6.1). Pass `paywallOptions.moment` only when a
@@ -286,13 +297,13 @@ export class OnboardingStudioClient {
     // typed objects, so the fields must always be present (possibly `null`),
     // not sometimes missing.
     try {
-      // Identity (incl. the host's assignmentId getter) resolves inside the
+      // Identity (incl. the host's id getters) resolves inside the
       // same timeout budget as the fetch — see `withTimeout`.
       const response = await this.withTimeout(
         async (expired) => {
           const headers = await this.writeIdentity(urlParams);
           if (expired()) throw new Error("timeout");
-          const url = `${this.baseUrl}/get-paywalls?${urlParams.toString()}`;
+          const url = `${this.baseUrl}/get-paywalls-v2?${urlParams.toString()}`;
           console.info("OnboardingStudioClient getPaywalls url", url);
           return fetch(url, { headers });
         }

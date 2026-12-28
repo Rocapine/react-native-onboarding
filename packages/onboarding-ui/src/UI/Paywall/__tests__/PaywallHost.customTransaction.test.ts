@@ -141,7 +141,7 @@ describe("PaywallHost: a custom screen's transaction (#287)", () => {
 
 describe("PaywallHost: a custom screen sees the moment's variant identity (#235)", () => {
   it("passes variantKey and deploymentId through on the paywall prop", async () => {
-    await show({ ...custom, variantKey: "b", deploymentId: 42 });
+    await show({ ...custom, variantKey: "b", deploymentId: 42, splitId: "s-1", splitRevision: 3, assignment: "split" });
     expect(h.screenProps.paywall).toEqual({
       id: "pw",
       name: "pw",
@@ -149,6 +149,9 @@ describe("PaywallHost: a custom screen sees the moment's variant identity (#235)
       customScreenId: "native",
       variantKey: "b",
       deploymentId: 42,
+      splitId: "s-1",
+      splitRevision: 3,
+      assignment: "split",
     });
   });
 

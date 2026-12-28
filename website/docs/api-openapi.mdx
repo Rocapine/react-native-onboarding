@@ -20,7 +20,7 @@ The Onboarding Studio API provides a single endpoint to fetch onboarding steps f
 
 ### Endpoint
 
-`GET /get-onboarding-steps`
+`GET /get-onboarding-steps-v2` (SDK 1.82.0+). Older SDKs call `GET /get-onboarding-steps`, which takes the same parameters.
 
 ### Required Parameters
 
@@ -32,6 +32,11 @@ The Onboarding Studio API provides a single endpoint to fetch onboarding steps f
 - `appVersion` (string) - Application version
 - `draft` (string) - Set to `"true"` to enable sandbox mode
 - `locale` (string) - Locale for the onboarding content (e.g., `"en"`)
+
+### Optional Request Headers
+
+- `X-Assignment-Id` - Stable per-person id, keeps a person in the same variant
+- `X-Roca-Id` - Rocalytics id, the id A/B splits are drawn on
 
 ### Response Headers
 
@@ -50,7 +55,7 @@ The response contains an `Onboarding` object with:
 ## Example Request
 
 ```bash
-curl "https://takbcvjljqialzqyksic.supabase.co/functions/v1/get-onboarding-steps?projectId=your-project-id&platform=ios&locale=en"
+curl "https://takbcvjljqialzqyksic.supabase.co/functions/v1/get-onboarding-steps-v2?projectId=your-project-id&platform=ios&locale=en"
 ```
 
 ## Download OpenAPI Spec

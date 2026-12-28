@@ -229,7 +229,7 @@ The `rocapine-marketplace` entry states the version too and lives in another rep
 
 ## Debugging ComposableScreen schema parse errors
 
-- Fetch a project's draft payload directly: `curl "$EXPO_PUBLIC_ONBOARDING_BASE_URL/get-onboarding-steps?projectId=$PID&platform=ios&appVersion=1.0.0&draft=true&locale=en"`.
+- Fetch a project's draft payload directly: `curl "$EXPO_PUBLIC_ONBOARDING_BASE_URL/get-onboarding-steps-v2?projectId=$PID&platform=ios&appVersion=1.0.0&draft=true&locale=en"`.
 - Env values live in `example/.env` + `example/.env.local` (`.env.local` overrides → local Supabase `localhost:64321`); a fresh **worktree** has empty/missing env, so read the values from the **main repo's** `example/.env*`.
 - Validate against the schema in Node using the **headless** dist only (`require('./packages/onboarding/dist/steps/ComposableScreen/types.js')`) — the UI dist imports `react-native` and won't load under Node.
 - The parse entry point is the exported `ComposableScreenStepTypeSchema` (`.safeParse(step)`).

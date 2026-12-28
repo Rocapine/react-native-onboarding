@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { PaywallTransactionInfo } from "./observer";
+import type { StudioAssignment } from "../types";
 import type { PaywallCustomPayload } from "./types";
 
 /**
@@ -94,7 +95,8 @@ export type CustomPaywallScreenProps = {
    * `variantKey` and `deploymentId` are the catalog entry's own, passed
    * through untouched: see `Paywall.variantKey` / `Paywall.deploymentId` for
    * what they mean. `null` and absent are equivalent (no variant or
-   * deployment information).
+   * deployment information). `splitId`, `splitRevision` and `assignment` are
+   * passed through the same way: which A/B split served it, if any.
    */
   paywall: {
     id: string;
@@ -103,6 +105,9 @@ export type CustomPaywallScreenProps = {
     customScreenId: string;
     variantKey?: string | null;
     deploymentId?: number | null;
+    splitId?: string | null;
+    splitRevision?: number | null;
+    assignment?: StudioAssignment | null;
   };
 };
 

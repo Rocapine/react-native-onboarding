@@ -3,6 +3,11 @@ All notable changes to `@rocapine/react-native-onboarding-devtools` are document
 
 ---
 
+## [1.83.0] - 2026-12-30
+Version aligned with the SDK; no changes.
+
+---
+
 ## [1.82.0] - 2026-12-28
 Version aligned with the SDK; no changes.
 

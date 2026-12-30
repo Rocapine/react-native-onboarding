@@ -4,6 +4,14 @@ All notable changes to `@rocapine/react-native-onboarding` are documented here.
 
 ---
 
+## [Unreleased]
+### Added
+- **The Studio campaign served** — optional, nullable `campaignId` and
+  `campaignRevision` on `OnboardingMetadata`, on each resolved `Paywall`, on a
+  custom screen's `paywall` prop, and on the `PaywallObserver` `start(info)`.
+
+---
+
 ## [1.82.0] - 2026-12-28
 ### Added
 - **`rocaId` option** — the Rocalytics id of the install (a string, or a getter

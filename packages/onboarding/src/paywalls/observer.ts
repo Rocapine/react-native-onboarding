@@ -31,6 +31,12 @@ export interface PaywallPresentationInfo {
   splitId?: string | null;
   splitRevision?: number | null;
   assignment?: "split" | "single" | "no_id" | null;
+  /**
+   * The Studio campaign the paywall was served from, and its revision. Null and
+   * undefined both mean absent. Studio-served paywalls only.
+   */
+  campaignId?: string | null;
+  campaignRevision?: number | null;
 }
 
 export interface PaywallTransactionInfo {
@@ -81,6 +87,8 @@ export type PaywallPresentationSource = {
   splitId?: string | null;
   splitRevision?: number | null;
   assignment?: PaywallPresentationInfo["assignment"];
+  campaignId?: string | null;
+  campaignRevision?: number | null;
 };
 
 /**
@@ -184,6 +192,17 @@ const servedSplit = (
         assignment: paywall.assignment,
       };
 
+/** The Studio campaign this paywall was served from. Both keys are left UNSET when there is none. */
+const servedCampaign = (
+  paywall: PaywallPresentationSource
+): Pick<PaywallPresentationInfo, "campaignId" | "campaignRevision"> =>
+  paywall.campaignId == null
+    ? {}
+    : {
+        campaignId: paywall.campaignId,
+        ...(paywall.campaignRevision == null ? {} : { campaignRevision: paywall.campaignRevision }),
+      };
+
 export const buildPresentationInfo = (
   paywall: PaywallPresentationSource,
   surface: PaywallSurface
@@ -198,6 +217,7 @@ export const buildPresentationInfo = (
   surface,
   ...servedArm(paywall),
   ...servedSplit(paywall),
+  ...servedCampaign(paywall),
 });
 
 /**

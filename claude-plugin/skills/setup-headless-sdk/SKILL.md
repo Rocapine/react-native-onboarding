@@ -196,7 +196,7 @@ const onContinue = (value?: any) => {
 
 **Which variant was served** — requires SDK 1.78.0 or later. `onboardingMetadata` (and `onComplete`'s `metadata`) carries `variantKey?: string | null` and `deploymentId?: number | null`. The parent onboarding reports `variantKey: "main"`, exported as `MAIN_VARIANT_KEY`; any other value names a variant. `null` and absent mean the same thing (no variant information, e.g. an older server), so normalize once: `metadata.variantKey ?? undefined`. `deploymentId` is `null` on a sandbox draft. To tag Rocalytics onboarding runs with it, pass it to rocalytics-sdk's `start({ studio: { variantKey: metadata.variantKey } })` alongside the studio ids already passed — that field needs rocalytics-sdk 0.7.0 or later.
 
-**Which A/B split served it** — requires SDK 1.82.0 or later. The same metadata carries `apiVersion`, `splitId`, `splitRevision` and `assignment` (`"split"` | `"single"` | `"no_id"`), all optional and nullable. Pass them next to `variantKey` in `start({ studio: … })` when the installed rocalytics-sdk's `StudioInput` type has those fields.
+**Which A/B split served it** — requires SDK 1.82.0 or later. The same metadata carries `apiVersion`, `splitId`, `splitRevision` and `assignment` (`"split"` | `"single"` | `"no_id"`), all optional and nullable. Pass them next to `variantKey` in `start({ studio: … })` when the installed rocalytics-sdk's `StudioInput` type has those fields. In a project that uses Studio campaigns, `campaignId` and `campaignRevision` sit next to them (a release after 1.82.0).
 
 **Layout** — progress state for the header:
 

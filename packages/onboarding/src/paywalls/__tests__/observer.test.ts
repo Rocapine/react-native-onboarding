@@ -107,6 +107,29 @@ describe("openPaywallPresentation — the served split on start()", () => {
   });
 });
 
+describe("openPaywallPresentation — the served campaign on start()", () => {
+  const campaignOf = (extra: Partial<PaywallPresentationSource>, surface: "present" | "paywall_step" = "present") => {
+    const { observer, calls } = recordingObserver();
+    openPaywallPresentation(observer, { ...PAYWALL, ...extra }, surface, "ios");
+    return Object.fromEntries(
+      Object.entries(calls[0][1] as Record<string, unknown>).filter(([k]) => k.startsWith("campaign"))
+    );
+  };
+
+  it.each(["present", "paywall_step"] as const)("carries it on the %s surface, with or without a split", (surface) => {
+    const campaign = { campaignId: "c-1", campaignRevision: 4 };
+    expect(campaignOf(campaign, surface)).toEqual(campaign);
+  });
+
+  it.each([
+    ["an older server", {}],
+    ["a project without campaigns", { campaignId: null, campaignRevision: null }],
+    ["a revision with no id", { campaignRevision: 4 }],
+  ])("sets no key for %s", (_label, extra) => {
+    expect(campaignOf(extra)).toEqual({});
+  });
+});
+
 describe("openPaywallPresentation — the info handed to start()", () => {
   it("stringifies audienceId, defaults renderMode to elements, and names the surface", () => {
     const { observer, calls } = recordingObserver();

@@ -96,7 +96,8 @@ export type CustomPaywallScreenProps = {
    * through untouched: see `Paywall.variantKey` / `Paywall.deploymentId` for
    * what they mean. `null` and absent are equivalent (no variant or
    * deployment information). `splitId`, `splitRevision` and `assignment` are
-   * passed through the same way: which A/B split served it, if any.
+   * passed through the same way: which A/B split served it, if any. So are
+   * `campaignId` and `campaignRevision`: which Studio campaign served it.
    */
   paywall: {
     id: string;
@@ -108,6 +109,8 @@ export type CustomPaywallScreenProps = {
     splitId?: string | null;
     splitRevision?: number | null;
     assignment?: StudioAssignment | null;
+    campaignId?: string | null;
+    campaignRevision?: number | null;
   };
 };
 

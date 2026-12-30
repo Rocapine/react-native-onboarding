@@ -55,6 +55,13 @@ export type Paywall = {
   splitId?: string | null;
   splitRevision?: number | null;
   assignment?: StudioAssignment | null;
+  /**
+   * The Studio campaign this moment's paywall was served from, and its
+   * revision. Same rules as `variantKey`: `null` and absent both mean "no
+   * campaign information".
+   */
+  campaignId?: string | null;
+  campaignRevision?: number | null;
   /** UIElement[] — parsed by the UI adapter (Task 7's `ScreenElementsSchema`), not here. */
   elements: unknown[];
   /**

@@ -25,7 +25,7 @@ The Onboarding Studio API provides a single endpoint to fetch onboarding steps f
 ### Required Parameters
 
 - `projectId` (string) - Your Rocapine project ID
-- `platform` (string) - Platform identifier: `ios` or `android`
+- `platform` (string) - Platform the request is for: `ios`, `android` or `web`. Missing or unknown answers 400 on `/v2` (SDKs send it for you)
 
 ### Optional Parameters
 
@@ -68,5 +68,6 @@ You can download the complete OpenAPI specification file:
 ## Related Documentation
 
 - [API Reference](./api-reference.mdx) - SDK API documentation
+- [Web Funnels](./web-funnels.mdx) - Calling the endpoints from a website
 - [Getting Started](./getting-started.mdx) - Quick start guide
 - [Page Types](./page-types.mdx) - Available step types

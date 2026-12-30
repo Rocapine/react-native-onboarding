@@ -4,7 +4,7 @@ All notable changes to `@rocapine/react-native-onboarding` are documented here.
 
 ---
 
-## [Unreleased]
+## [1.83.0] - 2026-12-30
 ### Added
 - **The Studio campaign served** — optional, nullable `campaignId` and
   `campaignRevision` on `OnboardingMetadata`, on each resolved `Paywall`, on a

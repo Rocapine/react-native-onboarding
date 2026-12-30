@@ -5,7 +5,7 @@ here.
 
 ---
 
-## [Unreleased]
+## [1.83.0] - 2026-12-30
 ### Added
 - A custom paywall screen's `paywall` prop carries `campaignId` and
   `campaignRevision`, from `PaywallHost` and from the inline `Paywall` step.

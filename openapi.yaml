@@ -178,7 +178,7 @@ components:
         campaignId:
           type: string
           nullable: true
-          description: Studio campaign the onboarding was served from; null when the project does not use campaigns
+          description: Studio campaign live when the onboarding was served; null when the project does not use campaigns
         campaignRevision:
           type: integer
           nullable: true

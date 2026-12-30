@@ -159,9 +159,10 @@ export interface OnboardingMetadata {
   splitRevision?: number | null;
   assignment?: StudioAssignment | null;
   /**
-   * The Studio campaign this onboarding was served from, and its revision
-   * (which edit of the campaign was live). `null` and absent mean the same
-   * thing: the project does not use campaigns, a draft, or an older server.
+   * The Studio campaign that was live when this onboarding was served, and its
+   * revision (which edit of the campaign). `null` and absent mean the same thing:
+   * the project does not use campaigns, or an older server. Set on a sandbox
+   * draft too, so it does not tell a draft from a live onboarding: `draft` does.
    */
   campaignId?: string | null;
   campaignRevision?: number | null;

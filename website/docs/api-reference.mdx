@@ -449,7 +449,7 @@ on the onboarding `metadata` and on each resolved paywall:
 | `assignment` | Meaning |
 |---|---|
 | `"split"` | Drawn by a running split. The only value that counts as an exposure |
-| `"single"` | One candidate, nothing was drawn. `splitId` and `splitRevision` are `null` |
+| `"single"` | Not drawn by a version 2 split: one candidate, a version 1 split or a fallback. `splitId` and `splitRevision` are `null` |
 | `"no_id"` | A split is running but no usable `rocaId` was sent, so Control was served |
 
 All of them are optional: absent and `null` both mean "no split information",
@@ -458,8 +458,9 @@ which is what an older server or a payload cached by an older SDK gives.
 #### Campaigns
 
 In a project that uses Studio campaigns, `campaignId` and `campaignRevision` say
-which campaign served the onboarding or the paywall, and which edit of it was
-live. They sit next to the split fields on the onboarding `metadata`, on each
+which campaign was live when the onboarding or the paywall was served, and which
+edit of it. When no audience matches, the onboarding is the latest published one
+and these still name the live campaign, which did not pick it. They sit next to the split fields on the onboarding `metadata`, on each
 resolved paywall, on a custom screen's `paywall` prop and on the
 `PaywallObserver` `start(info)`. Absent and `null` both mean "no campaign".
 

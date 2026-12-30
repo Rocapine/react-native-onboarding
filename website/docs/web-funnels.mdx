@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 6.5
 ---
 
 # Web Funnels
@@ -23,9 +23,11 @@ async function serve(endpoint: string, rocaId: string | null, params: Record<str
   const res = await fetch(`${BASE}/${endpoint}?${query}`, {
     headers: rocaId ? { "X-Roca-Id": rocaId } : {},
   });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.code ?? body.error);
-  return body;
+  if (!res.ok) {
+    const body = await res.json().catch(() => null); // a gateway error may not be JSON
+    throw new Error(body?.code ?? body?.error ?? `HTTP ${res.status}`);
+  }
+  return res.json();
 }
 
 const { metadata, steps } = await serve("get-onboarding-steps-v2", rocaId, { locale: "en" });
@@ -44,31 +46,42 @@ const upgrade = paywalls["upgrade"]; // the key of the moment
 | `draft` | optional | `true` serves unpublished content, for previews |
 | anything else | optional | Matched against your audiences' conditions, for example `country=FR` |
 
+The server sets `now`, `appleReview`, `assignmentId` and `rocaId` itself: a value you
+send under those names is ignored.
+
 No API key is needed. Don't put anything personal in the query string.
 
 ## Who the visitor is
 
 Send the visitor's Rocalytics id in the `X-Roca-Id` header (128 characters at
-most), and the same id on every request. A/B tests are drawn on it, so a visitor
-keeps the same design.
+most), and the same id on every request. The tests of a project on API version 2
+are drawn on it, so a visitor keeps the same design. The older version 1 tests
+ignore it.
 
-Without it, the page still works, but during a test the visitor always gets the
-control and isn't counted: `assignment` is then `"no_id"`.
+Without it, the page still works, but during a version 2 test the visitor always
+gets the control and isn't counted: `assignment` is then `"no_id"`.
 
 ## What comes back
 
-The onboarding endpoint answers `{ metadata, steps, configuration }`. The paywalls
+The onboarding endpoint answers `{ metadata, steps, configuration, fonts }`. The paywalls
 endpoint answers `{ metadata, paywalls, fonts }`, where `paywalls` is keyed by
-moment. A moment that shows nothing to this visitor is missing from it.
+moment.
 
-These fields say why this visitor got this design. They are on the onboarding's
-`metadata`, and on each paywall:
+A visitor no audience matches gets different answers from the two:
+
+- **Onboarding**: the latest published web onboarding, with `metadata.outcome` set
+  to `"fallback"`. It is `"matched"` when an audience picked the onboarding, and
+  `"draft"` for a preview.
+- **Paywalls**: nothing. The moment is missing from `paywalls`.
+
+These fields say what was live when the visitor got this design. They are on the
+onboarding's `metadata`, and on each paywall:
 
 | Field | |
 |---|---|
-| `campaignId`, `campaignRevision` | The campaign that served it, and which edit of it was live. `null` when the project doesn't use campaigns |
-| `splitId`, `splitRevision` | The A/B test, and which shares were in force. `null` when nothing was drawn |
-| `assignment` | `"split"`: drawn by a test, the only value that counts as an exposure. `"single"`: one candidate. `"no_id"`: a test is running but no `X-Roca-Id` was sent |
+| `campaignId`, `campaignRevision` | The live campaign, and which edit of it. `null` when the project doesn't use campaigns. On an onboarding whose `outcome` is `"fallback"`, the campaign did not pick it |
+| `splitId`, `splitRevision` | The A/B test, and which shares were in force. `null` when `assignment` is `"single"`. Also set on `"no_id"`, so don't count exposures on it |
+| `assignment` | `"split"`: drawn by a test, the only value that counts as an exposure. `"single"`: no version 2 test drew it. `"no_id"`: a test is running but no `X-Roca-Id` was sent |
 
 Send them with your own analytics events.
 
@@ -90,5 +103,6 @@ A request with no platform, or one we don't know, is refused and serves nothing:
 | 400 | `platform_required` | `platform` is missing or empty |
 | 400 | `platform_invalid` | `platform` isn't `ios`, `android` or `web` |
 
-Any other failure has an `error` text and no `code`. Show your own default funnel
-when a call fails, so a visitor is never stuck.
+Any other error from the endpoints has an `error` text and no `code`. A 400
+without a `code` isn't always a mistake in your request. Show your own default
+funnel when a call fails, so a visitor is never stuck.

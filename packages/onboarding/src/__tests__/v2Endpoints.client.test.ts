@@ -105,6 +105,18 @@ it("reserves the rocaId name", () => {
   expect(isReservedUserPropertyKey("rocaId")).toBe(true);
 });
 
+it.each([
+  ["getSteps", (c: OnboardingStudioClient, params: Record<string, string>) => c.getSteps({ locale: "en" }, params as never)],
+  ["getPaywalls", (c: OnboardingStudioClient, params: Record<string, string>) => c.getPaywalls({ locale: "en" }, params as never)],
+] as const)("%s always sends the device's platform, whatever the host's params say", async (_name, fetchWith) => {
+  // v2 answers 400 without one.
+  const client = new OnboardingStudioClient("proj-1", {});
+  await fetchWith(client, {});
+  await fetchWith(client, { platform: "" });
+  await fetchWith(client, { platform: "windows" });
+  expect([0, 1, 2].map((i) => request(i).url.searchParams.getAll("platform"))).toEqual([["ios"], ["ios"], ["ios"]]);
+});
+
 describe("split fields on the payloads", () => {
   it("are optional and nullable everywhere", () => {
     expectTypeOf<OnboardingMetadata["apiVersion"]>().toEqualTypeOf<StudioApiVersion | null | undefined>();
@@ -113,6 +125,8 @@ describe("split fields on the payloads", () => {
       splitId?: string | null;
       splitRevision?: number | null;
       assignment?: StudioAssignment | null;
+      campaignId?: string | null;
+      campaignRevision?: number | null;
     };
     type Keys = keyof Split;
     expectTypeOf<Pick<OnboardingMetadata, Keys>>().toEqualTypeOf<Split>();
@@ -121,8 +135,8 @@ describe("split fields on the payloads", () => {
   });
 
   it("come through getSteps and getPaywalls untouched, null included", async () => {
-    const split = { splitId: "s-1", splitRevision: 2, assignment: "split" };
-    const single = { splitId: null, splitRevision: null, assignment: "single" };
+    const split = { splitId: "s-1", splitRevision: 2, assignment: "split", campaignId: "c-1", campaignRevision: 4 };
+    const single = { splitId: null, splitRevision: null, assignment: "single", campaignId: null, campaignRevision: null };
     fetchMock.mockResolvedValueOnce(respond({ metadata: { id: "o", apiVersion: "2", ...split }, steps: [] }));
     const client = new OnboardingStudioClient("proj-1", {});
     expect((await client.getSteps({ locale: "en" })).data.metadata).toMatchObject({ apiVersion: "2", ...split });

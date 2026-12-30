@@ -153,7 +153,7 @@ import type { CustomPaywallScreenProps } from "@rocapine/react-native-onboarding
 
 const NativePaywall = ({ payload, complete, paywall }: CustomPaywallScreenProps) => {
   // payload: { monthly: { ios: "com.app.m", android: "app_m" }, … }
-  // paywall: { id, name, moment, customScreenId, variantKey?, deploymentId?, splitId?, splitRevision?, assignment? }
+  // paywall: { id, name, moment, customScreenId, variantKey?, deploymentId?, splitId?, splitRevision?, assignment?, campaignId?, campaignRevision? }
   // Do your own store calls with those ids, then:
   //   complete({ status: "purchased" })  or  complete()  to dismiss.
   // With an `observer`, pass the purchase so it is attributed to this paywall:
@@ -249,7 +249,7 @@ Requires SDK 1.78.0 or later.
 
 - **Every `getPaywalls` request carries an `assignmentId`**, so the server can serve the same person the same paywall variant across launches. By default it is an installation UUID the SDK stores itself. With RevenueCat, key it on the App User ID: `OnboardingStudio.init({ projectId, assignmentId: () => Purchases.getAppUserID() })`, and call `Purchases.configure()` before the first fetch. A getter returning `false` sends nothing, e.g. until consent; withdrawal needs `OnboardingStudio.clearAssignmentId()` **and** that `false`. Full rules (fail-closed getter, end-to-end `timeout`) are in `setup-headless-sdk` → **Assignment id and consent**.
 - **Each resolved `Paywall` carries `variantKey?: string | null` and `deploymentId?: number | null`, per moment** — two moments in one catalog can report different values. Read them from `usePaywall().catalog?.paywalls[moment]`, or from the `paywall` prop of a custom screen. The parent paywall reports `variantKey: "main"`. `null` and absent mean the same thing (no variant information, e.g. an older server); treat them identically.
-- **Each resolved `Paywall` also carries `splitId`, `splitRevision` and `assignment`** (SDK 1.82.0 or later): the A/B split it was served from, and whether it was drawn (`"split"`), the only candidate (`"single"`) or served as Control for lack of an id (`"no_id"`). A presentation observer receives them on `start(info)`. Pass the `rocaId` option (see `setup-headless-sdk`) or a v2 split only ever serves its Control.
+- **Each resolved `Paywall` also carries `splitId`, `splitRevision` and `assignment`** (SDK 1.82.0 or later): the A/B split it was served from, and whether it was drawn (`"split"`), the only candidate (`"single"`) or served as Control for lack of an id (`"no_id"`). A presentation observer receives them on `start(info)`. Pass the `rocaId` option (see `setup-headless-sdk`) or a v2 split only ever serves its Control. In a project on Studio campaigns, later SDKs also carry `campaignId` and `campaignRevision` the same way.
 
 ## Present one
 

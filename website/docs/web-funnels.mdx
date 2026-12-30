@@ -1,0 +1,94 @@
+---
+sidebar_position: 6
+---
+
+# Web Funnels
+
+A website has no SDK: it calls the two serve endpoints itself. Studio decides what
+to show, your page draws it.
+
+| | |
+|---|---|
+| Onboarding | `GET /get-onboarding-steps-v2` |
+| Paywalls | `GET /get-paywalls-v2` |
+| Base URL | `https://takbcvjljqialzqyksic.supabase.co/functions/v1` |
+
+Use the `-v2` endpoints. The older ones never serve Studio campaigns.
+
+```typescript
+const BASE = "https://takbcvjljqialzqyksic.supabase.co/functions/v1";
+
+async function serve(endpoint: string, rocaId: string | null, params: Record<string, string> = {}) {
+  const query = new URLSearchParams({ ...params, projectId: "your-project-id", platform: "web" });
+  const res = await fetch(`${BASE}/${endpoint}?${query}`, {
+    headers: rocaId ? { "X-Roca-Id": rocaId } : {},
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.code ?? body.error);
+  return body;
+}
+
+const { metadata, steps } = await serve("get-onboarding-steps-v2", rocaId, { locale: "en" });
+const { paywalls } = await serve("get-paywalls-v2", rocaId, { locale: "en" });
+const upgrade = paywalls["upgrade"]; // the key of the moment
+```
+
+## Parameters
+
+| Query parameter | | |
+|---|---|---|
+| `projectId` | required | Your project's id |
+| `platform` | required | `web`. Any case. There is no default |
+| `locale` | optional | For example `en` |
+| `moment` | optional | Paywalls only: answer for this moment alone |
+| `draft` | optional | `true` serves unpublished content, for previews |
+| anything else | optional | Matched against your audiences' conditions, for example `country=FR` |
+
+No API key is needed. Don't put anything personal in the query string.
+
+## Who the visitor is
+
+Send the visitor's Rocalytics id in the `X-Roca-Id` header (128 characters at
+most), and the same id on every request. A/B tests are drawn on it, so a visitor
+keeps the same design.
+
+Without it, the page still works, but during a test the visitor always gets the
+control and isn't counted: `assignment` is then `"no_id"`.
+
+## What comes back
+
+The onboarding endpoint answers `{ metadata, steps, configuration }`. The paywalls
+endpoint answers `{ metadata, paywalls, fonts }`, where `paywalls` is keyed by
+moment. A moment that shows nothing to this visitor is missing from it.
+
+These fields say why this visitor got this design. They are on the onboarding's
+`metadata`, and on each paywall:
+
+| Field | |
+|---|---|
+| `campaignId`, `campaignRevision` | The campaign that served it, and which edit of it was live. `null` when the project doesn't use campaigns |
+| `splitId`, `splitRevision` | The A/B test, and which shares were in force. `null` when nothing was drawn |
+| `assignment` | `"split"`: drawn by a test, the only value that counts as an exposure. `"single"`: one candidate. `"no_id"`: a test is running but no `X-Roca-Id` was sent |
+
+Send them with your own analytics events.
+
+## From the browser
+
+Both endpoints accept calls from any origin. Read everything from the JSON body: a
+browser can't read all of the `ONBS-*` response headers.
+
+## Errors
+
+A request with no platform, or one we don't know, is refused and serves nothing:
+
+```json
+{ "error": "platform is required: send platform=ios, android or web", "code": "platform_required" }
+```
+
+| Status | `code` | |
+|---|---|---|
+| 400 | `platform_required` | `platform` is missing or empty |
+| 400 | `platform_invalid` | `platform` isn't `ios`, `android` or `web` |
+
+Any other failure has an `error` text and no `code`. Show your own default funnel
+when a call fails, so a visitor is never stuck.

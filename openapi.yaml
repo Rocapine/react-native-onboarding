@@ -24,10 +24,10 @@ paths:
         - name: platform
           in: query
           required: true
-          description: Platform identifier (ios or android)
+          description: Platform the request is for (any case). Missing or unknown answers 400
           schema:
             type: string
-            enum: [ios, android]
+            enum: [ios, android, web]
         - name: appVersion
           in: query
           required: false
@@ -85,7 +85,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Onboarding'
         '400':
-          description: Bad request
+          description: >-
+            Bad request. A missing `platform` answers the code `platform_required`,
+            an unknown one `platform_invalid`
           content:
             application/json:
               schema:
@@ -173,6 +175,14 @@ components:
           type: string
           enum: [split, single, no_id]
           description: How the onboarding was picked. Only "split" is an exposure
+        campaignId:
+          type: string
+          nullable: true
+          description: Studio campaign the onboarding was served from; null when the project does not use campaigns
+        campaignRevision:
+          type: integer
+          nullable: true
+          description: Revision of the campaign, which edit of it was live
 
     BaseStepType:
       type: object
@@ -537,5 +547,9 @@ components:
       properties:
         error:
           type: string
+        code:
+          type: string
+          enum: [platform_required, platform_invalid]
+          description: Set when the platform is missing or unknown
         message:
           type: string

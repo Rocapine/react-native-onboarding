@@ -445,6 +445,8 @@ export const PaywallHost = ({ customScreens, requestPermission }: PaywallHostPro
                 splitId: activePaywall.splitId,
                 splitRevision: activePaywall.splitRevision,
                 assignment: activePaywall.assignment,
+                campaignId: activePaywall.campaignId,
+                campaignRevision: activePaywall.campaignRevision,
               }}
               onError={handleRenderError}
             />

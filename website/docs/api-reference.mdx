@@ -455,6 +455,14 @@ on the onboarding `metadata` and on each resolved paywall:
 All of them are optional: absent and `null` both mean "no split information",
 which is what an older server or a payload cached by an older SDK gives.
 
+#### Campaigns
+
+In a project that uses Studio campaigns, `campaignId` and `campaignRevision` say
+which campaign served the onboarding or the paywall, and which edit of it was
+live. They sit next to the split fields on the onboarding `metadata`, on each
+resolved paywall, on a custom screen's `paywall` prop and on the
+`PaywallObserver` `start(info)`. Absent and `null` both mean "no campaign".
+
 #### Methods
 
 **getSteps(params)**
@@ -569,6 +577,8 @@ interface OnboardingStepMetadata {
   splitId?: string | null;
   splitRevision?: number | null;
   assignment?: "split" | "single" | "no_id" | null;
+  campaignId?: string | null;
+  campaignRevision?: number | null;
 }
 ```
 
@@ -585,6 +595,7 @@ interface OnboardingStepMetadata {
 | `deploymentId` | `number \| null?` | Published deployment that was served; `null` for a draft payload |
 | `apiVersion` | `string \| null?` | API version of the project (SDK 1.82.0+) |
 | `splitId`, `splitRevision`, `assignment` | `null?` | The A/B split served, if any. See [A/B splits and `rocaId`](#ab-splits-and-rocaid) |
+| `campaignId`, `campaignRevision` | `null?` | The Studio campaign served, if any. See [Campaigns](#campaigns) |
 
 `MAIN_VARIANT_KEY` is exported from `@rocapine/react-native-onboarding`:
 

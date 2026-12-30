@@ -65,6 +65,8 @@ type ResolvedPaywall = {
   splitId?: string | null;
   splitRevision?: number | null;
   assignment?: "split" | "single" | "no_id" | null;
+  campaignId?: string | null;
+  campaignRevision?: number | null;
 };
 
 /**
@@ -418,6 +420,8 @@ const PaywallStepRendererBase = ({
           splitId: paywall.splitId,
           splitRevision: paywall.splitRevision,
           assignment: paywall.assignment,
+          campaignId: paywall.campaignId,
+          campaignRevision: paywall.campaignRevision,
         }}
       />,
     );
